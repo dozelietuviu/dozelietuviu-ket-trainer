@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KET Trainer 86</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly retro home computer, a study buddy that quizzes you
+   IDEA: a 1986 desktop computer running a driving-test cartridge
+   PICTURE: pixel road signs and top-down intersections, cars as blocks
+   COLOUR+TYPE: pastel beige/mint/pink by day, CRT green on navy at night; Press Start 2P + VT323
+   LAYOUT: one window, tabs as function keys, question card centered */
+:root{color-scheme:light;--bg:#efe6d2;--win:#fbf7ee;--ink:#2b2433;--mut:#6d6376;--bar:#9fd8c8;--acc:#f28fad;--ok:#4caf7a;--bad:#e2574c;--edge:#2b2433;--sel:#ffe08a;--road:#8a8a94;--grass:#9ccf8a}
+:root.night{color-scheme:dark;--bg:#0d1326;--win:#121b33;--ink:#b6f5c8;--mut:#6f9c86;--bar:#1f3b4d;--acc:#ff9ec0;--ok:#57e08c;--bad:#ff6b5e;--edge:#57e08c;--sel:#2c4a3c;--road:#3d4456;--grass:#1f4630}
+:root[data-theme=light]{color-scheme:light;--bg:#efe6d2;--win:#fbf7ee;--ink:#2b2433;--mut:#6d6376;--bar:#9fd8c8;--acc:#f28fad;--ok:#4caf7a;--bad:#e2574c;--edge:#2b2433;--sel:#ffe08a;--road:#8a8a94;--grass:#9ccf8a}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1326;--win:#121b33;--ink:#b6f5c8;--mut:#6f9c86;--bar:#1f3b4d;--acc:#ff9ec0;--ok:#57e08c;--bad:#ff6b5e;--edge:#57e08c;--sel:#2c4a3c;--road:#3d4456;--grass:#1f4630}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.25 VT323,ui-monospace,monospace;overflow-x:clip;
+ background-image:radial-gradient(var(--mut) 1px,transparent 1px);background-size:6px 6px;background-blend-mode:multiply}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:0}
+.win{max-width:760px;margin:14px auto;background:var(--win);border:3px solid var(--edge);box-shadow:6px 6px 0 var(--edge)}
+.title{display:flex;align-items:center;gap:10px;background:var(--bar);border-bottom:3px solid var(--edge);padding:8px 10px;font-size:11px}
+.title b{flex:1}.dots i{display:inline-block;width:12px;height:12px;border:2px solid var(--edge);margin-left:4px;background:var(--win)}
+nav{display:flex;flex-wrap:wrap;border-bottom:3px solid var(--edge)}
+nav button{flex:1 1 20%;min-height:46px;font:10px "Press Start 2P",monospace;background:var(--win);color:var(--ink);border:0;border-right:3px solid var(--edge);cursor:pointer;padding:6px 4px}
+nav button:last-child{border-right:0}nav button[aria-current=true]{background:var(--acc);color:#2b2433}
+main{padding:14px clamp(10px,3vw,22px) 22px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat div{border:2px solid var(--edge);padding:6px 8px;background:var(--bg)}.stat b{display:block;font:14px "Press Start 2P",monospace;margin-top:4px}
+.meter{height:16px;border:2px solid var(--edge);background:var(--bg);margin:4px 0 12px}.meter i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--ok) 0 8px,transparent 8px 10px)}
+.pic{display:flex;justify-content:center;margin:6px 0 10px}.pic svg{width:min(260px,70vw);height:auto;image-rendering:pixelated;border:3px solid var(--edge);background:var(--grass)}
+.pic svg.sign{background:var(--bg);width:min(150px,40vw)}
+.q{font-size:23px;margin:4px 0 10px}.hint{color:var(--mut);font-size:18px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:8px 10px;font:21px/1.15 VT323,monospace;color:var(--ink);background:var(--win);border:3px solid var(--edge);cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
+.opt .k{font:10px "Press Start 2P",monospace;border:2px solid var(--edge);padding:4px 5px;flex:none;margin-top:2px}
+.opt.on{background:var(--sel)}.opt.good{background:var(--ok);color:#10261a}.opt.wrong{background:var(--bad);color:#2b0d0a}
+.opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn{font:11px "Press Start 2P",monospace;min-height:46px;padding:10px 14px;background:var(--acc);color:#2b2433;border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge);cursor:pointer}
+.btn.alt{background:var(--bar);color:var(--ink)}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.exp{margin-top:12px;border:3px dashed var(--edge);padding:8px 10px;background:var(--bg)}.exp .au{color:var(--acc);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{font:19px VT323,monospace;min-height:40px;padding:4px 10px;border:2px solid var(--edge);background:var(--win);color:var(--ink);cursor:pointer}.chip.on{background:var(--sel)}
+h2{font:13px/1.5 "Press Start 2P",monospace;margin:4px 0 10px}
+input,select{font:19px VT323,monospace;min-height:44px;border:2px solid var(--edge);background:var(--win);color:var(--ink);padding:4px 8px}
+input{flex:1 1 180px}
+ul.log{list-style:none;padding:0;margin:10px 0}ul.log li{display:flex;gap:8px;align-items:center;border-bottom:2px dotted var(--mut);padding:6px 0}ul.log li span{flex:1}
+ul.log button{font:16px VT323;border:2px solid var(--edge);background:var(--win);color:var(--ink);min-height:36px;cursor:pointer}
+.big{font:22px/1.4 "Press Start 2P",monospace;text-align:center;margin:12px 0}
+.timer{font:12px "Press Start 2P",monospace}
+.blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.blink{animation:none}}
+button:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.foot{font-size:16px;color:var(--mut);margin-top:16px}
+a{color:inherit}
+@media(max-width:520px){nav button{flex-basis:33%;border-bottom:3px solid var(--edge)}.title{font-size:9px}body{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="win">
+ <div class="title px"><b>KET-TRAINER.EXE</b><span id="clock"></span><span class="dots"><i></i><i></i></span></div>
+ <nav id="nav"></nav>
+ <main id="app"></main>
+</div>
+<script>
+{
+/* ---------- night mode: Vilnius December sunset ~16:00 ---------- */
+const root=document.documentElement;
+const setNight=()=>{const h=new Date().getHours();root.classList.toggle('night',h>=16||h<8)};setNight();setInterval(setNight,60000);
+
+/* ---------- pixel engine ---------- */
+const C={r:'#e2574c',w:'#ffffff',k:'#22202a',y:'#ffd23f',b:'#2f6fd6',g:'#8a8a94',d:'#5b5b66',l:'#e9e9e9',o:'#f28f3b',p:'#c46bd6',t:'#4caf7a'};
+function grid(n,fn){let s='';for(let y=0;y<n;y++){let x=0;while(x<n){const c=fn(x,y);let e=x+1;while(e<n&&fn(e,y)===c)e++;if(c)s+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${C[c]||c}"/>`;x=e}}return s}
+const D=(x,y)=>[x+.5-8,y+.5-8];
+const shapes={
+ circle:(x,y,inner,ring='r')=>{const[a,b]=D(x,y),d=Math.hypot(a,b);return d<7.6?(d>5.6?ring:inner):0},
+ tri:(x,y,inner,up=true)=>{const yy=up?y:15-y,a=Math.abs(x+.5-8);if(yy<1||yy>14)return 0;const w=(yy-.5)*.56;if(a>w)return 0;const w2=(yy-3.6)*.56;return(yy>12||a>w2)?'r':inner},
+ diamond:(x,y)=>{const[a,b]=D(x,y),m=Math.abs(a)+Math.abs(b);return m<=7.6?(m>5.2?'w':(m>4.6?'k':'y')):0},
+ oct:(x,y)=>{const[a,b]=D(x,y);return(Math.max(Math.abs(a),Math.abs(b))<=7.5&&Math.abs(a)+Math.abs(b)<=10.6)?((Math.max(Math.abs(a),Math.abs(b))>6.5||Math.abs(a)+Math.abs(b)>9.6)?'w':'r'):0},
+ sq:(x,y,c='b')=>(x>0&&x<15&&y>0&&y<15)?((x==1||x==14||y==1||y==14)?'w':c):0
+};
+const car=(x,y,x0,y0,c,w=3,h=2)=>(x>=x0&&x<x0+w&&y>=y0&&y<y0+h)?c:0;
+const SIGNS={
+ main:{n:'Main road',f:(x,y)=>shapes.diamond(x,y)},
+ endmain:{n:'End of main road',f:(x,y)=>{const v=shapes.diamond(x,y);if(v==='y'||v==='k'){const[a,b]=D(x,y);if(Math.abs(a-b)<1.6)return'k'}return v}},
+ giveway:{n:'Give way',f:(x,y)=>shapes.tri(x,y,'w',false)},
+ stop:{n:'STOP',f:(x,y)=>{const v=shapes.oct(x,y);return v}},
+ noover2:{n:'No overtaking',f:(x,y)=>{const r=shapes.circle(x,y,'w');if(r!=='w')return r;return car(x,y,4,5,'r',3,6)||car(x,y,9,5,'k',3,6)||'w'}},
+ nostop:{n:'No stopping',f:(x,y)=>{const v=shapes.circle(x,y,'b');if(v!=='b')return v;const[a,b]=D(x,y);return(Math.abs(a-b)<1.1||Math.abs(a+b)<1.1)?'r':'b'}},
+ nopark:{n:'No parking',f:(x,y)=>{const v=shapes.circle(x,y,'b');if(v!=='b')return v;const[a,b]=D(x,y);return Math.abs(a+b)<1.1?'r':'b'}},
+ limit50:{n:'Speed limit',f:(x,y)=>shapes.circle(x,y,'w')},
+ ped:{n:'Pedestrian crossing',f:(x,y)=>{const v=shapes.sq(x,y);if(v!=='b')return v;const a=Math.abs(x+.5-8);if(y>=3&&y<=13&&a<=(y-2)*.55)return(x>=7&&x<=8&&y>=6&&y<=11)||(y==7&&x>=6&&x<=9)?'k':'w';return'b'}},
+ resid:{n:'Residential zone',f:(x,y)=>{const v=shapes.sq(x,y);if(v!=='b')return v;if(y>=3&&y<=6&&Math.abs(x+.5-6)<=(y-2))return'w';if(y>=7&&y<=11&&x>=3&&x<=8)return(x>=5&&x<=6&&y>=9)?'b':'w';if(x>=10&&x<=11&&y>=6&&y<=7)return'y';if(x>=10&&x<=11&&y>=8&&y<=12)return'y';return'b'}},
+ round:{n:'Roundabout',f:(x,y)=>{const v=shapes.circle(x,y,'b','b');if(v!=='b')return v;const d=Math.hypot(...D(x,y));if(d>2.6&&d<4.8){const ang=Math.atan2(...D(x,y).reverse());return(Math.abs(Math.sin(ang*3))<.25)?'b':'w'}return'b'}},
+ rail:{n:'Level crossing ahead',f:(x,y)=>{const v=shapes.tri(x,y,'w');if(v!=='w')return v;return(car(x,y,5,8,'k',6,3)||car(x,y,6,6,'k',2,2)||car(x,y,9,6,'k',1,2))||'w'}},
+ tunnel:{n:'Tunnel',f:(x,y)=>{const v=shapes.sq(x,y);if(v!=='b')return v;const d=Math.hypot(x+.5-8,y+.5-12);return(y<=12&&d<7&&d>4.5)?'w':(y>=12&&y<=13?'w':'b')}}
+};
+const signSVG=(k,cls='sign')=>{const s=SIGNS[k];let t='';if(k==='stop')t='<text x="8" y="9.6" font-size="3.6" text-anchor="middle" font-family="Press Start 2P,monospace" fill="#fff">STOP</text>';if(k==='limit50')t='<text x="8" y="10.6" font-size="6" text-anchor="middle" font-family="Press Start 2P,monospace" fill="#22202a">50</text>';
+ return`<svg class="${cls}" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="${s.n} sign">${grid(16,s.f)}${t}</svg>`};
+
+/* intersection: right-hand traffic. N lane x10-11 southbound, S lane x12-13 northbound; E lane y10-11 westbound, W lane y12-13 eastbound */
+const START={S:{x:12,y:18,w:2,h:3,fx:13,fy:18,ax:'v',v:13},N:{x:10,y:3,w:2,h:3,fx:11,fy:6,ax:'v',v:11},E:{x:18,y:10,w:3,h:2,fx:18,fy:11,ax:'h',v:11},W:{x:3,y:12,w:3,h:2,fx:6,fy:13,ax:'h',v:13}};
+const HEAD={S:'N',N:'S',E:'W',W:'E'};
+const TURN={N:{right:'E',left:'W'},S:{right:'W',left:'E'},W:{right:'N',left:'S'},E:{right:'S',left:'N'}};
+const EXIT={N:{ax:'v',v:13,ex:13,ey:0},S:{ax:'v',v:11,ex:11,ey:24},W:{ax:'h',v:11,ex:0,ey:11},E:{ax:'h',v:13,ex:24,ey:13}};
+const SIGNPOS={S:[17.5,17.5],N:[5.5,5.5],E:[17.5,5.5],W:[5.5,17.5]};
+const CARC=['r','b','y','p'];
+function cross(sc){
+ const cars=sc.cars;let px=grid(24,(x,y)=>{
+  for(const[i,c]of cars.entries()){const s=START[c.from];if(x>=s.x&&x<s.x+s.w&&y>=s.y&&y<s.y+s.h)return CARC[i]}
+  const onV=x>=8&&x<=15,onH=y>=8&&y<=15;if(!onV&&!onH)return 0;
+  if(sc.ped&&onV&&!onH&&y>=16&&y<=17&&x%2==0)return'w';
+  return 'g'});
+ let lines='';for(let y=0;y<24;y+=2){if(y<8||y>15)lines+=`<rect x="11.9" y="${y}" width=".2" height="1" fill="#fff"/>`}
+ for(let x=0;x<24;x+=2){if(x<8||x>15)lines+=`<rect x="${x}" y="11.9" width="1" height=".2" fill="#fff"/>`}
+ let arrows='',labels='';
+ cars.forEach((c,i)=>{const s=START[c.from],h=HEAD[c.from],dir=c.go==='straight'?h:TURN[h][c.go],ex=EXIT[dir];
+  let pts=[[s.fx,s.fy]];if(c.go!=='straight'){pts.push(s.ax==='v'?[s.v,ex.v]:[ex.v,s.v])}pts.push([ex.ex,ex.ey]);
+  arrows+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${C[CARC[i]]}" stroke-width=".55" stroke-dasharray="1 .6" marker-end="url(#ah${i})"/>`;
+  arrows+=`<marker id="ah${i}" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L4 2L0 4z" fill="${C[CARC[i]]}"/></marker>`;
+  labels+=`<text x="${s.x+s.w/2}" y="${s.y+s.h/2+.75}" font-size="2" text-anchor="middle" font-family="Press Start 2P,monospace" fill="#fff" stroke="#22202a" stroke-width=".3" paint-order="stroke">${c.id}</text>`});
+ let signs='';for(const[arm,k]of Object.entries(sc.signs||{})){const[sx,sy]=SIGNPOS[arm];signs+=`<svg x="${sx-1.8}" y="${sy-1.8}" width="3.6" height="3.6" viewBox="0 0 16 16">${grid(16,SIGNS[k].f)}</svg>`}
+ return`<svg viewBox="0 0 24 24" shape-rendering="crispEdges" role="img" aria-label="Top-down intersection">${px}${lines}${signs}${arrows}${labels}</svg>`;
+}
+
+/* ---------- question bank (original, written from KET consolidated 2026-01-01) ---------- */
+const T=['Speed','Priority','Signs','Overtaking','Stopping','Lights & kit','Crossings','Motorway','People & safety'];
+const Q=[
+ {t:0,q:'Default speed limit for a car in a built-up area?',o:['40 km/h','50 km/h','60 km/h','70 km/h'],a:[1],e:'50 km/h unless signs say otherwise (KET 129).',au:'Same as most of Australia.'},
+ {t:0,q:'Car on a motorway in late November. Maximum speed?',o:['130 km/h','120 km/h','110 km/h','100 km/h'],a:[2],e:'Motorway: 130 km/h April–October, 110 km/h November–March (KET 131.1).'},
+ {t:0,q:'Car on a motorway in July. Maximum speed?',o:['110 km/h','120 km/h','130 km/h','140 km/h'],a:[2],e:'130 km/h from April to October.',au:'Higher than any Australian state except NT open roads.'},
+ {t:0,q:'Car on a highway (greitkelis) in May. Maximum speed?',o:['90 km/h','110 km/h','120 km/h','130 km/h'],a:[2],e:'Highway: 120 km/h April–October, 110 km/h November–March.'},
+ {t:0,q:'Outside a built-up area on an asphalt road, no signs. Maximum speed?',o:['70 km/h','80 km/h','90 km/h','100 km/h'],a:[2],e:'Asphalt or concrete roads: 90 km/h. Other (gravel) roads: 70 km/h.'},
+ {t:0,q:'Outside a built-up area on a gravel road, no signs. Maximum speed?',o:['50 km/h','70 km/h','80 km/h','90 km/h'],a:[1],e:'Roads without asphalt/concrete cover: 70 km/h.'},
+ {t:0,q:'Speed limit in a car park (parking lot)?',o:['10 km/h','20 km/h','30 km/h','Same as the road'],a:[1],e:'20 km/h in parking lots (KET 130).'},
+ {t:0,q:'Speed limit in a residential zone?',o:['10 km/h','20 km/h','30 km/h','50 km/h'],a:[1],e:'Residential zone: max 20 km/h (KET 176.1).',img:{sign:'resid'}},
+ {t:0,q:'Car towing a trailer on a motorway. Maximum speed?',o:['70 km/h','80 km/h','90 km/h','110 km/h'],a:[2],e:'With a trailer: 90 km/h on motorways, highways and asphalt roads; 70 km/h on others (KET 131.4).'},
+ {t:0,q:'Towing another car with a flexible tow rope. Maximum speed?',o:['30 km/h','50 km/h','70 km/h','90 km/h'],a:[1],e:'Flexible tow: 50 km/h. Rigid tow bar: 70 km/h (KET 131.5).'},
+ {t:0,q:'Novice driver (B category) on a motorway in summer. Maximum speed?',o:['90 km/h','100 km/h','110 km/h','130 km/h'],a:[1],e:'Novice limits: motorway 100, highway 90, asphalt road 80, other roads 70 km/h (KET 131.2).'},
+ {t:0,q:'Safe following distance rule of thumb in KET?',o:['1 second','At least 2 seconds, or half the speedometer reading in metres','3 car lengths','10 m at any speed'],a:[1],e:'At least 2 s, or half the speed in metres: 70 km/h → 35 m (KET 126).'},
+ {t:0,q:'A posted sign shows 120, but your vehicle category maximum is 90. Your limit?',o:['120 km/h','90 km/h','105 km/h','Whichever traffic flows at'],a:[1],e:'A sign never lets you exceed your vehicle/driver category maximum (KET 132–133).'},
+
+ {t:1,q:'Equal intersection, no signs or lights. A goes straight, B goes straight. Who goes first?',o:['A','B','Whoever arrives first','Both at once'],a:[1],e:'Right-hand rule: give way to traffic from your right. B is on A\'s right (KET 115).',au:'Australia also gives way to the right, but here traffic drives on the RIGHT, so the picture is mirrored.',img:{x:{cars:[{id:'A',from:'S',go:'straight'},{id:'B',from:'E',go:'straight'}]}}},
+ {t:1,q:'Equal intersection, no signs. A goes straight, B goes straight. Who goes first?',o:['A','B','Whoever is faster','B, because it is on the main road'],a:[0],e:'For B (heading east) the car on its right is A. B gives way to A.',img:{x:{cars:[{id:'A',from:'S',go:'straight'},{id:'B',from:'W',go:'straight'}]}}},
+ {t:1,q:'Equal intersection. A turns left, oncoming B goes straight. Who goes first?',o:['A','B','Whoever signals first','A, as it is already in the intersection'],a:[1],e:'Turning left you give way to oncoming traffic going straight or turning right.',au:'Mirror of the Australian right-turn rule.',img:{x:{cars:[{id:'A',from:'S',go:'left'},{id:'B',from:'N',go:'straight'}]}}},
+ {t:1,q:'A faces a Give way sign. B is on the main road. Who goes first?',o:['A','B','A, because B is on its left','Whoever arrives first'],a:[1],e:'Signs beat the right-hand rule. Main road traffic (B) has priority.',img:{x:{cars:[{id:'A',from:'S',go:'straight'},{id:'B',from:'W',go:'straight'}],signs:{S:'giveway',W:'main'}}}},
+ {t:1,q:'A is on the main road. B (from the right) faces a Give way sign. Who goes first?',o:['A','B, it is on A\'s right','Both stop','Whoever is bigger'],a:[0],e:'The main road sign gives A priority even though B comes from the right.',img:{x:{cars:[{id:'A',from:'S',go:'straight'},{id:'B',from:'E',go:'straight'}],signs:{S:'main',E:'giveway'}}}},
+ {t:1,q:'Traffic lights are off or flashing yellow. What do you follow?',o:['The right-hand rule always','The priority road signs','Nothing, go carefully','Stop and wait for police'],a:[1],e:'Lights off or flashing yellow: follow the signs (KET 167). No signs → right-hand rule.'},
+ {t:1,q:'Main light is red, but a green arrow in the additional section points right. You may:',o:['Not move until full green','Go right, giving way to road users from other directions with a green signal','Go right with priority over everyone','Go straight'],a:[1],e:'Arrow in the additional section: you may go that way but must give way to others with a permitted signal (KET 163).'},
+ {t:1,q:'Can you turn right on red without a green arrow?',o:['Yes, after stopping','Yes, if no pedestrians','No','Only at night'],a:[2],e:'Only a green arrow (additional section) allows moving on a red main signal.'},
+ {t:1,q:'You leave a residential zone onto an ordinary road. Who has priority?',o:['You','Traffic on the road you enter','Whoever is on the right','Pedestrians only'],a:[1],e:'Vehicles leaving a residential zone give way to all others (KET 177).'},
+ {t:1,q:'In a built-up area, a bus signals to pull out from a marked stop. You should:',o:['Speed up and pass','Give way to the bus','Sound the horn','Ignore it, you are on the road'],a:[1],e:'Give way to regular-route vehicles pulling away from a marked stop (KET 179).'},
+ {t:1,q:'Is a turn signal required when ENTERING a roundabout?',o:['Yes, always left','Yes, always right','No, not required on entry','Only with passengers'],a:[2],e:'No signal is required to enter a roundabout (KET 86). Signal when leaving.',au:'In Australia you signal on entry if turning; Lithuania does not require it.',img:{sign:'round'}},
+ {t:1,q:'Emergency vehicle with blue lights and siren behind you on a multi-lane road. Where do you move?',o:['All lanes move right','Left lane moves left, all other lanes move right','Everyone stops in place','All lanes move left'],a:[1],e:'Emergency corridor: leftmost lane goes left, others go right. One-lane road: pull right (KET 12).'},
+ {t:1,q:'Joining from an acceleration lane, you must:',o:['Have priority, others make room','Give way to traffic on the main carriageway','Stop at the end of the lane','Use the hard shoulder'],a:[1],e:'Merging from an acceleration lane you yield to traffic already on the road (KET 112).'},
+
+ {t:2,q:'What does this sign mean?',o:['Give way','Main road','Danger','End of main road'],a:[1],e:'Yellow diamond = Main road. You have priority at the next intersections.',au:'Australia has no equivalent sign. Learn it well.',img:{sign:'main'}},
+ {t:2,q:'What does this sign mean?',o:['Main road begins','End of main road','No entry','Road narrows'],a:[1],e:'Crossed diamond = End of main road. Priority now follows other signs or the right-hand rule.',img:{sign:'endmain'}},
+ {t:2,q:'What does this sign mean?',o:['Stop','Give way','Warning','No entry'],a:[1],e:'Inverted triangle = Give way.',img:{sign:'giveway'}},
+ {t:2,q:'At a STOP sign, the road is clear. What must you do?',o:['Slow down and go','Stop fully at the stop line (or sign), then go','Stop only if cars are coming','Sound the horn'],a:[1],e:'STOP always means a full stop, even when clear.',img:{sign:'stop'}},
+ {t:2,q:'What does this sign mean?',o:['No parking','No stopping or parking','Parking allowed','No entry'],a:[1],e:'Red X on blue = No stopping (and so no parking).',img:{sign:'nostop'}},
+ {t:2,q:'What does this sign mean?',o:['No stopping','No parking (stopping allowed)','End of restrictions','Bus lane'],a:[1],e:'Single red slash = No parking. A short stop to pick up or drop off is allowed.',img:{sign:'nopark'}},
+ {t:2,q:'What does this sign mean?',o:['Overtaking allowed','No overtaking of motor vehicles','Two-lane road','Trucks only'],a:[1],e:'Red car beside black car = No overtaking.',img:{sign:'noover2'}},
+ {t:2,q:'What does this sign mark?',o:['School','Pedestrian crossing','Pedestrian zone','Bus stop'],a:[1],e:'Blue square with a person on a white triangle = Pedestrian crossing.',img:{sign:'ped'}},
+ {t:2,q:'What does this sign mark?',o:['Camping area','Residential zone','Parking lot','Town begins'],a:[1],e:'Residential zone: 20 km/h, pedestrians have priority, no overtaking.',img:{sign:'resid'}},
+ {t:2,q:'What does this sign warn about?',o:['Factory','Level crossing (railway) ahead','Tunnel','Trams'],a:[1],e:'Red-bordered triangle with a train = Level crossing ahead.',img:{sign:'rail'}},
+ {t:2,q:'A "No horn" sign is posted. When may you still sound the horn?',o:['Never','Only to prevent a road accident','At night only','To greet someone'],a:[1],e:'The horn may be used to avoid an accident (sign 331).'},
+
+ {t:3,q:'Where is overtaking prohibited? (select all that apply)',o:['At pedestrian crossings','At level crossings and within 100 m before them','In residential zones and parking lots','On a straight road with good visibility'],a:[0,1,2],m:1,e:'Prohibited: intersections (narrow main-road exception), level crossings + 100 m, poor visibility, pedestrian crossings, residential zones/parking lots (KET 140).',au:'Australia allows some of these. Lithuania is stricter.'},
+ {t:3,q:'Overtaking near a level crossing is prohibited within:',o:['50 m','100 m','150 m','200 m'],a:[1],e:'At level crossings and within 100 m before them (KET 140.2).'},
+ {t:3,q:'Which side do you normally overtake on?',o:['Left','Right','Either','Only on the shoulder'],a:[0],e:'Lithuania drives on the right. Overtake on the left.',au:'Opposite of Australia!'},
+ {t:3,q:'Minimum side gap when passing a cyclist?',o:['0.5 m','At least 1 m (more at higher speed)','2 m always','No rule'],a:[1],e:'At least 1.0 m, rising to 1.5 m at higher speed.'},
+ {t:3,q:'Dense traffic, several lanes. When may you change lanes?',o:['Any time','Only to turn, turn around or stop','Never','Only on the left'],a:[1],e:'In heavy traffic, lane changes only to turn, turn around or stop (KET 110).'},
+
+ {t:4,q:'Stopping and parking are prohibited closer than ___ to a level crossing.',o:['10 m','25 m','50 m','100 m'],a:[2],e:'No stopping or parking within 50 m of a level crossing (KET 150.1).'},
+ {t:4,q:'Stopping is prohibited less than ___ before a pedestrian crossing.',o:['3 m','5 m','10 m','15 m'],a:[1],e:'Less than 5 m before a crossing (KET 150.4).'},
+ {t:4,q:'Stopping is prohibited less than ___ from the edge of an intersecting carriageway.',o:['5 m','10 m','15 m','20 m'],a:[0],e:'5 m from intersections (KET 150.8).'},
+ {t:4,q:'Outside a built-up area, you may not stop where visibility is less than:',o:['50 m','100 m','150 m','200 m'],a:[1],e:'100 m outside, 50 m inside built-up areas (KET 150.11–12).'},
+ {t:4,q:'You break down where stopping is prohibited. What must you do? (select all that apply)',o:['Switch on hazard lights','Place the emergency stop sign','Leave the car without any warning','Wear a reflective vest if outside on an unlit road at night'],a:[0,1,3],m:1,e:'Hazards plus emergency stop sign; vest when leaving the car on an unlit road in the dark (KET 91, 151, 22).'},
+ {t:4,q:'Place the emergency stop sign (triangle) at least ___ behind the car in a built-up area.',o:['10 m','25 m','50 m','100 m'],a:[1],e:'At least 25 m in settlements, 50 m outside them (KET 92).'},
+ {t:4,q:'Outside a built-up area, the emergency stop sign goes at least:',o:['25 m','30 m','50 m','150 m'],a:[2],e:'At least 50 m outside settlements.'},
+ {t:4,q:'In a tunnel, traffic stops completely. What do you do?',o:['Keep engine running','Switch off the engine','Turn around','Reverse to the entrance'],a:[1],e:'In a tunnel: no reversing, U-turns or parking. When traffic stops, switch off the engine.',img:{sign:'tunnel'}},
+
+ {t:5,q:'Daytime driving lights rule?',o:['Only in winter','Only outside towns','Dipped headlights or daytime running lights at all times','Not required'],a:[2],e:'Dipped beam or DRL in daylight, all year (KET 97).',au:'Not compulsory in Australia. Easy points here.'},
+ {t:5,q:'When may you use front fog lamps?',o:['Any time at night','Only in poor visibility','In towns only','Instead of headlights in daylight'],a:[1],e:'Fog lamps only in poor visibility (KET 98).'},
+ {t:5,q:'Summer tyres on a car are prohibited:',o:['Dec 1 – Mar 1','Nov 10 – Mar 31','Oct 1 – Apr 30','Only when snowing'],a:[1],e:'No summer tyres from November 10 to March 31 (KET 230).',au:'Australia has no winter tyre law.'},
+ {t:5,q:'Studded tyres are prohibited:',o:['Always','April 10 – October 31','November – March','Only in Vilnius'],a:[1],e:'Studded tyres banned April 10 – October 31 (KET 229).'},
+ {t:5,q:'Which items must a car carry? (select all that apply)',o:['Emergency stop sign (triangle)','First-aid kit','Fire extinguisher','Reflective vest'],a:[0,1,2,3],m:1,e:'Emergency stop sign, extinguisher(s), first-aid kit(s) and a bright reflective vest (KET 231).'},
+ {t:5,q:'When must hazard lights be switched on? (select all that apply)',o:['After an accident','When forced to stop where parking is banned','When dazzled by headlights','When parking legally on a quiet street'],a:[0,1,2],m:1,e:'Also when stopped by an officer, warning of danger, and when children board a marked vehicle (KET 91).'},
+
+ {t:6,q:'Approaching an uncontrolled pedestrian crossing with people waiting to cross. You must:',o:['Sound the horn','Slow down or stop to let them cross','Keep going if they are not on the road yet','Flash headlights and go'],a:[1],e:'At uncontrolled crossings slow or stop to let pedestrians cross (KET 27–32).'},
+ {t:6,q:'Turning right into a side road, pedestrians are crossing it. You must:',o:['Go first, you are turning','Give way to them','Sound the horn','Pass behind them at speed'],a:[1],e:'Give way to pedestrians crossing the road you are turning into.',img:{x:{cars:[{id:'A',from:'W',go:'right'}],ped:true}}},
+ {t:6,q:'Your light turned green but pedestrians are still finishing crossing. You:',o:['Go, you have green','Let them finish crossing','Sound the horn','Drive around them'],a:[1],e:'Yield to pedestrians still crossing after the signal changes.'},
+ {t:6,q:'No stop line or barrier at a level crossing. Stop at least ___ from the nearest rail.',o:['5 m','10 m','20 m','50 m'],a:[1],e:'At least 10 m from the first rail (KET 170).',img:{sign:'rail'}},
+ {t:6,q:'A white flashing signal at a level crossing means:',o:['Stop always','You may cross after checking no train is coming','Train approaching','Barrier broken, use another route'],a:[1],e:'White flashing: pass after making sure no train approaches (KET 73.10).'},
+ {t:6,q:'At a level crossing you must NOT: (select all that apply)',o:['Turn around','Overtake','Enter when the barrier is lowering','Cross when the white signal flashes and track is clear'],a:[0,1,2],m:1,e:'No U-turns, no overtaking, no entering with barrier down/lowering, no stopping on it.'},
+ {t:6,q:'In a residential zone, pedestrians:',o:['Must use the pavement only','May walk on the carriageway and have priority','Must give way to cars','Are banned'],a:[1],e:'Pedestrians may use the carriageway and have priority, but must not needlessly obstruct (KET 175).'},
+
+ {t:7,q:'On a motorway you may NOT: (select all that apply)',o:['Reverse','Turn around except at marked places','Stop outside designated areas','Drive at 110 km/h in winter'],a:[0,1,2],m:1,e:'No reversing, no U-turns except marked, no stopping except designated lots (KET 174).'},
+ {t:7,q:'Which vehicles may use a motorway?',o:['Any vehicle','Motor vehicles able to do at least 60 km/h','Bicycles on the shoulder','Mopeds'],a:[1],e:'No pedestrians, bikes, mopeds, quadricycles; vehicles must reach 60 km/h (KET 174.1).'},
+ {t:7,q:'Flexible-rope towing on a motorway is:',o:['Allowed at 50 km/h','Prohibited','Allowed in the right lane','Allowed with hazards on'],a:[1],e:'Flexible towing on motorways is prohibited (KET 217.9).'},
+
+ {t:8,q:'General blood alcohol limit for an experienced car driver?',o:['0.0‰','0.2‰','0.4‰','0.5‰'],a:[2],e:'0.4‰ for experienced drivers; 0.0 for novice and professional drivers.',au:'Australia is 0.05% (0.5‰). Lithuania is lower.'},
+ {t:8,q:'Using a phone while driving is allowed:',o:['Hand-held at red lights','Hands-free, in a mount, or via the car system','Never in any form','Hand-held under 30 km/h'],a:[1],e:'Hand-held use is banned while moving (KET 20).'},
+ {t:8,q:'Children shorter than ___ must use a child restraint.',o:['120 cm','135 cm','150 cm','No height rule'],a:[1],e:'Children under 135 cm need a restraint suited to height and weight (KET 199).'},
+ {t:8,q:'A rear-facing child seat in the front seat is allowed only if:',o:['The child is asleep','The front airbag is deactivated','The trip is short','Never'],a:[1],e:'Not with an active frontal airbag (KET 201).'},
+ {t:8,q:'When may the driver go without a seat belt?',o:['Never','When reversing or in a parking lot in a built-up area','Under 30 km/h','In the rear seat'],a:[1],e:'KET 198 exception: reversing, or in parking lots, in built-up areas.'},
+ {t:8,q:'Which way does traffic drive in Lithuania?',o:['Left','Right'],a:[1],e:'Right-hand traffic. Roundabouts go anticlockwise.',au:'Your 12 years of left-side habits matter here. Mirror every picture in your head.'},
+ {t:8,q:'Emergency number in Lithuania?',o:['000','911','112','999'],a:[2],e:'112.',au:'Not 000.'}
+];
+Q.forEach((q,i)=>q.id=i);
+
+/* ---------- storage ---------- */
+const KEY='ket86';let S={box:{},log:[],days:{},exams:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10);
+const bump=()=>{S.days[today()]=(S.days[today()]||0)+1};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const daysLeft=()=>Math.max(0,Math.ceil((new Date('2026-12-14T09:00:00')-new Date())/864e5));
+const mastered=()=>Q.filter(q=>(S.box[q.id]||0)>=3).length;
+
+/* ---------- views ---------- */
+const app=document.getElementById('app'),nav=document.getElementById('nav');
+const TABS=[['drill','F1 DRILL'],['exam','F2 EXAM'],['log','F3 LOG'],['plan','F4 PLAN'],['info','F5 INFO']];
+let view='drill',filt=new Set(),cur=null,picked=new Set(),answered=false,exam=null,timerId=null;
+function renderNav(){nav.innerHTML=TABS.map(([k,l])=>`<button data-v="${k}" aria-current="${view===k}">${l}</button>`).join('')}
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(exam&&!exam.done&&b.dataset.v!=='exam'){}view=b.dataset.v;go()});
+
+function pic(q){if(!q.img)return'';return`<div class="pic">${q.img.sign?signSVG(q.img.sign):cross(q.img.x)}</div>`}
+function optsHTML(q,order,state){return`<div class="opts">${order.map((oi,n)=>{let c='';if(state){if(q.a.includes(oi))c='good';else if(picked.has(oi))c='wrong'}else if(picked.has(oi))c='on';
+ return`<button class="opt ${c}" data-o="${oi}"><span class="k">${n+1}</span><span>${esc(q.o[oi])}</span></button>`}).join('')}</div>`}
+const correct=(q,set)=>set.size===q.a.length&&q.a.every(a=>set.has(a));
+
+function weakTopics(){const n={};S.log.forEach(l=>n[l.t]=(n[l.t]||0)+1);return Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>+x[0])}
+function nextDrill(){let pool=Q.filter(q=>!filt.size||filt.has(q.t));if(!pool.length)pool=Q;
+ pool=shuffle(pool).sort((a,b)=>(S.box[a.id]||0)-(S.box[b.id]||0));const low=pool.filter(q=>(S.box[q.id]||0)===(S.box[pool[0].id]||0));
+ let q=low[Math.random()*low.length|0];if(cur&&q.id===cur.id&&pool.length>1)q=pool.find(p=>p.id!==cur.id);
+ cur={...q,order:q.o.length===2?[0,1]:shuffle(q.o.map((_,i)=>i))};picked=new Set();answered=false}
+
+function drill(){if(!cur)nextDrill();const q=cur,b=S.box[q.id]||0,wk=weakTopics();
+ app.innerHTML=`<div class="stat"><div>Days left<b>${daysLeft()}</b></div><div>Mastered<b>${mastered()}/${Q.length}</b></div><div>Today<b>${S.days[today()]||0}</b></div></div>
+ <div class="meter" aria-label="Mastery"><i style="width:${mastered()/Q.length*100}%"></i></div>
+ <div class="chips">${T.map((t,i)=>`<button class="chip ${filt.has(i)?'on':''}" data-t="${i}">${t}</button>`).join('')}${wk.length?`<button class="chip" data-weak="1">My weak spots</button>`:''}</div>
+ <div class="hint">${T[q.t]} · level ${'■'.repeat(b)}${'□'.repeat(5-b)}</div>
+ ${pic(q)}<div class="q">${esc(q.q)}</div>${q.m?'<div class="hint">Select all that apply.</div>':''}
+ ${optsHTML(q,q.order,answered)}
+ ${answered?`<div class="exp"><b>${correct(q,picked)?'CORRECT!':'NOT QUITE.'}</b> ${esc(q.e)}${q.au?`<div class="au">AU vs LT: ${esc(q.au)}</div>`:''}</div>`:''}
+ <div class="row">${answered?'<button class="btn" id="next">NEXT ▶</button>':'<button class="btn" id="check">CHECK</button>'}</div>`}
+function answerDrill(){if(!picked.size)return;answered=true;const ok=correct(cur,picked);S.box[cur.id]=ok?Math.min(5,(S.box[cur.id]||0)+1):0;bump();save();drill()}
+
+function startExam(){exam={qs:shuffle(Q).slice(0,30).map(q=>({...q,order:q.o.length===2?[0,1]:shuffle(q.o.map((_,i)=>i)),pick:[]})),i:0,end:Date.now()+30*60e3,done:false};picked=new Set();tick()}
+function tick(){clearInterval(timerId);timerId=setInterval(()=>{if(!exam||exam.done){clearInterval(timerId);return}const el=document.getElementById('tm');const r=exam.end-Date.now();if(r<=0){finishExam();return}if(el)el.textContent=fmt(r)},1000)}
+const fmt=r=>{const s=Math.ceil(r/1000);return`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
+function examView(){
+ if(!exam){const last=S.exams.slice(-5).map(x=>`<li><span>${x.d}</span><b>${x.m} mistakes · ${x.m<=6?'PASS':'FAIL'}</b></li>`).join('');
+  app.innerHTML=`<h2>MOCK EXAM</h2><p>30 questions · 30 minutes · pass with 6 mistakes or fewer. Multi-answer questions count only if every correct option is marked and no wrong one.</p>
+  <div class="row"><button class="btn" id="start">START EXAM</button></div>${last?`<h2 style="margin-top:18px">LAST RUNS</h2><ul class="log">${last}</ul>`:''}`;return}
+ if(exam.done){const wrong=exam.qs.filter(q=>!correct(q,new Set(q.pick)));const m=wrong.length;
+  app.innerHTML=`<div class="big" style="color:var(${m<=6?'--ok':'--bad'})">${m<=6?'PASSED':'FAILED'}</div><p style="text-align:center">${30-m}/30 correct · ${m} mistakes (max 6)</p>
+  ${wrong.map(q=>`<div class="exp"><b>${esc(q.q)}</b><br>✓ ${q.a.map(a=>esc(q.o[a])).join(' + ')}<br>${esc(q.e)}</div>`).join('')}
+  <div class="row"><button class="btn" id="start">NEW EXAM</button><button class="btn alt" id="close">BACK</button></div>`;return}
+ const q=exam.qs[exam.i];picked=new Set(q.pick);
+ app.innerHTML=`<div class="row" style="margin:0 0 8px;justify-content:space-between"><span class="timer">Q ${exam.i+1}/30</span><span class="timer"><span class="blink">●</span> <span id="tm">${fmt(exam.end-Date.now())}</span></span></div>
+ ${pic(q)}<div class="q">${esc(q.q)}</div>${q.m?'<div class="hint">Select all that apply.</div>':''}${optsHTML(q,q.order,false)}
+ <div class="row"><button class="btn alt" id="prev" ${exam.i?'':'disabled'}>◀</button><button class="btn" id="enext">${exam.i<29?'NEXT ▶':'FINISH'}</button></div>`}
+function finishExam(){exam.done=true;clearInterval(timerId);const m=exam.qs.filter(q=>!correct(q,new Set(q.pick))).length;
+ exam.qs.forEach(q=>{const ok=correct(q,new Set(q.pick));S.box[q.id]=ok?Math.min(5,(S.box[q.id]||0)+1):0;bump()});
+ S.exams.push({d:today(),m});save();if(view==='exam')examView()}
+
+function logView(){const n={};S.log.forEach(l=>n[l.t]=(n[l.t]||0)+1);const max=Math.max(1,...Object.values(n));
+ app.innerHTML=`<h2>MISTAKE LOG</h2><p>Got one wrong in your paid test app? Log the topic here. The top two topics become "My weak spots" in Drill.</p>
+ <form id="lf" class="row"><select id="lt" aria-label="Topic">${T.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select><input id="ln" placeholder="What tripped you up?" maxlength="120"><button class="btn">ADD</button></form>
+ ${T.map((t,i)=>n[i]?`<div class="hint" style="margin-top:8px">${t} · ${n[i]}</div><div class="meter" style="margin:2px 0"><i style="width:${n[i]/max*100}%;background:var(--acc)"></i></div>`:'').join('')}
+ <ul class="log">${S.log.slice().reverse().map((l,k)=>`<li><span>[${T[l.t]}] ${esc(l.n||'—')}</span><button data-del="${S.log.length-1-k}">DEL</button></li>`).join('')||'<li><span class="hint">Empty. Nice — or not logged yet.</span></li>'}</ul>`}
+
+function planView(){const d=daysLeft(),left=Q.length-mastered();const per=d?Math.ceil(left/d)+2:left;
+ const hist=Object.keys(S.days).sort().slice(-7).map(k=>`<li><span>${k}</span><b>${S.days[k]} answered</b></li>`).join('');
+ app.innerHTML=`<h2>16-DAY RAPID PLAN</h2><div class="stat"><div>Exam target<b>14 DEC</b></div><div>Days left<b>${d}</b></div><div>Mastery goal<b>+${per}/day</b></div></div>
+ <div class="exp"><b>Every day (~45 min):</b><br>1. 20 min Drill here, lowest levels first.<br>2. 1 full mock in your paid app. Log every mistake in F3.<br>3. 5 min "My weak spots" drill.</div>
+ <div class="exp"><b>Days 1–5:</b> signs, priority, speed. Flip your Australian instincts: drive right, give way right, yield turning LEFT.<br><b>Days 6–11:</b> stopping distances, crossings, motorway, kit & seasonal tyres.<br><b>Days 12–16:</b> F2 mock exam daily. Book Regitra once you score ≤3 mistakes three times running.</div>
+ ${hist?`<h2 style="margin-top:16px">LAST 7 DAYS</h2><ul class="log">${hist}</ul>`:''}
+ <div class="row"><button class="btn alt" id="reset">RESET PROGRESS</button></div><div id="rc"></div>`}
+
+function infoView(){app.innerHTML=`<h2>EXAM FACTS</h2>
+ <div class="pic">${cross({cars:[{id:'A',from:'S',go:'straight'},{id:'B',from:'E',go:'straight'}]})}</div>
+ <p>• Category B theory test at Regitra: 30 questions, 30 minutes, max 6 mistakes.<br>• Taken in English since 1 Jan 2026.<br>• Australian licence = non-EU: theory AND practical test needed to exchange.<br>• Only ~38% passed category B theory first try in 2025. Drill beats reading.</p>
+ <p>• Register: <a href="https://regitra.lt/en/services/examination/theory-test/">regitra.lt theory test</a><br>• Official rules (EN, 2026): <a href="https://sumin.lrv.lt/en/">sumin.lrv.lt</a></p>
+ <p class="foot">Questions are original practice items written from the official KET (consolidated 1 Jan 2026). Not the Regitra question bank. Progress saves on this device only.</p>`}
+
+function go(){renderNav();if(view==='drill')drill();else if(view==='exam')examView();else if(view==='log')logView();else if(view==='plan')planView();else infoView();window.scrollTo(0,0)}
+
+app.addEventListener('click',e=>{
+ const o=e.target.closest('.opt');
+ if(o){const i=+o.dataset.o;
+  if(view==='drill'&&!answered){if(cur.m){picked.has(i)?picked.delete(i):picked.add(i)}else{picked=new Set([i])}if(!cur.m){answerDrill();return}drill();return}
+  if(view==='exam'&&exam&&!exam.done){const q=exam.qs[exam.i];if(q.m){picked.has(i)?picked.delete(i):picked.add(i)}else picked=new Set([i]);q.pick=[...picked];examView();return}
+  return}
+ const c=e.target.closest('.chip');if(c){if(c.dataset.weak){filt=new Set(weakTopics())}else{const t=+c.dataset.t;filt.has(t)?filt.delete(t):filt.add(t)}cur=null;drill();return}
+ const id=e.target.closest('button')?.id;
+ if(id==='check')answerDrill();else if(id==='next'){nextDrill();drill();window.scrollTo(0,0)}
+ else if(id==='start'){startExam();examView()}else if(id==='close'){exam=null;examView()}
+ else if(id==='enext'){if(exam.i<29){exam.i++;examView()}else finishExam()}else if(id==='prev'){exam.i--;examView()}
+ else if(id==='reset'){document.getElementById('rc').innerHTML='<div class="row"><span>Erase all progress?</span><button class="btn" id="yes">YES, ERASE</button></div>'}
+ else if(id==='yes'){S={box:{},log:[],days:{},exams:[]};save();planView()}
+ const d=e.target.closest('[data-del]');if(d){S.log.splice(+d.dataset.del,1);save();logView()}
+});
+app.addEventListener('submit',e=>{e.preventDefault();const t=+document.getElementById('lt').value,n=document.getElementById('ln').value.trim();S.log.push({t,n,d:today()});save();logView()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=+e.key;if(k>=1&&k<=4){const b=app.querySelectorAll('.opt')[k-1];if(b)b.click()}else if(e.key==='Enter'){const b=document.getElementById('next')||document.getElementById('check')||document.getElementById('enext');if(b)b.click()}});
+const clk=document.getElementById('clock');const tc=()=>clk.textContent=new Date().toTimeString().slice(0,5);tc();setInterval(tc,30000);
+go();
+}
+</script>
+</body>
+</html>
