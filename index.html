@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KET Trainer 86</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#9fd8c8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -212,14 +216,14 @@ const Q=[
  {t:8,q:'Emergency number in Lithuania?',o:['000','911','112','999'],a:[2],e:'112.',au:'Not 000.'},
 
  {t:1,q:'The car turns right across the bus lane. The bus goes straight. Who has priority?',o:['The bus','The car'],a:[0],e:'You may cross a bus lane to turn right only where its line is broken, and you must give way to route vehicles in it.',img:{scene:'bus'}},
- {t:1,q:'May a car enter a bus lane to turn right?',o:['Never','Yes, where the lane line is broken, giving way to buses in it','Yes, anywhere, with priority','Only at night'],a:[1],e:'Enter only at the broken marking before the turn, and give way to route vehicles.',img:{scene:'bus'}},
+ {t:1,q:'A bus lane runs along the right edge. Before turning right, you must:',o:['Turn from your current lane across the bus lane','Move into the bus lane before the turn, where the marking is broken','Wait until no bus is in sight, then turn from the left lane','Use the pavement'],a:[1],e:'Drivers turning right change into the bus lane before turning (KET 182). Do it only where the line is broken.',img:{scene:'bus'}},
  {t:1,q:'Equal intersection. A turns right, B (oncoming) turns left into the same road. Who goes first?',o:['A','B'],a:[0],e:'A left-turner gives way to oncoming traffic going straight or turning right.',img:{x:{cars:[{id:'A',from:'S',go:'right'},{id:'B',from:'N',go:'left'}]}}},
  {t:1,q:'Equal intersection, no signs. A goes straight, B turns left. Who goes first?',o:['A','B'],a:[1],e:'B comes from A\'s right, so A gives way, even though B is turning.',img:{x:{cars:[{id:'A',from:'S',go:'straight'},{id:'B',from:'E',go:'left'}]}}},
  {t:1,q:'Both have green lights. A turns left, B (oncoming) goes straight. Who goes first?',o:['A','B'],a:[1],e:'On green, a left-turner still gives way to oncoming traffic going straight or right.',img:{x:{cars:[{id:'A',from:'S',go:'left'},{id:'B',from:'N',go:'straight'}]}}},
  {t:1,q:'A traffic controller (police officer) signals differently from the lights and signs. You follow:',o:['The traffic lights','The signs','The controller','Whichever is safest for you'],a:[2],e:'Controller signals override traffic lights, signs and markings.'},
  {t:1,q:'A working traffic light and a Main road sign conflict. You follow:',o:['The sign','The traffic light','The right-hand rule','Road markings'],a:[1],e:'Traffic lights override priority signs. Signs apply only when the lights are off or flashing yellow.'},
- {t:2,q:'Temporary signs (yellow background, road works) conflict with permanent signs. Which apply?',o:['Permanent signs','Temporary signs','Neither','Whichever has the lower speed'],a:[1],e:'Temporary signs take precedence over permanent ones.'},
- {t:1,q:'You drive out of a yard or car park onto the road. Who has priority?',o:['You, if from the right','Vehicles and pedestrians on the road','Only vehicles','Whoever is faster'],a:[1],e:'Leaving adjacent territory (yards, parking lots, fuel stations) you give way to all road users.'},
+ {t:2,q:'A road sign and the road markings say different things. You follow:',o:['The markings','The sign','Whichever is stricter','Neither'],a:[1],e:'Where a sign and a marking differ, follow the sign (KET 8).'},
+ {t:1,q:'You drive out of a yard or car park onto the road. Who has priority?',o:['You, if they come from your left','Vehicles already on the road, including cycles','Nobody, go when ready','Whoever is faster'],a:[1],e:'Entering the road from adjacent areas (yards, car parks) you give way to vehicles on it, cycles included (KET 102).'},
  {t:6,q:'Where is turning around (U-turn) prohibited? (select all that apply)',o:['On pedestrian crossings','On level crossings','In tunnels','On a wide road with good visibility'],a:[0,1,2],m:1,e:'No U-turns on crossings, level crossings, bridges, tunnels, or where visibility is under 100 m.'},
  {t:3,q:'The car ahead signals to turn left. May you overtake it on the left?',o:['Yes','No'],a:[1],e:'You must not overtake a vehicle signalling a left turn or overtaking on the left. Pass on the right once it has moved left.'},
  {t:3,q:'When may you pass a vehicle on its right?',o:['Never','When it signals left and has moved left to turn','When it drives slowly','On any road'],a:[1],e:'A vehicle that has moved left to turn left may be passed on the right.'},
@@ -352,6 +356,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const t=+document.getElemen
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=+e.key;if(k>=1&&k<=4){const b=app.querySelectorAll('.opt')[k-1];if(b)b.click()}else if(e.key==='Enter'){const b=document.getElementById('next')||document.getElementById('check')||document.getElementById('enext');if(b)b.click()}});
 const clk=document.getElementById('clock');const tc=()=>clk.textContent=new Date().toTimeString().slice(0,5);tc();setInterval(tc,30000);
 go();
+try{if('serviceWorker'in navigator&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
 </body>
