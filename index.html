@@ -95,6 +95,7 @@ const SIGNS={
  resid:{n:'Residential zone',f:(x,y)=>{const v=shapes.sq(x,y);if(v!=='b')return v;if(y>=3&&y<=6&&Math.abs(x+.5-6)<=(y-2))return'w';if(y>=7&&y<=11&&x>=3&&x<=8)return(x>=5&&x<=6&&y>=9)?'b':'w';if(x>=10&&x<=11&&y>=6&&y<=7)return'y';if(x>=10&&x<=11&&y>=8&&y<=12)return'y';return'b'}},
  round:{n:'Roundabout',f:(x,y)=>{const v=shapes.circle(x,y,'b','b');if(v!=='b')return v;const d=Math.hypot(...D(x,y));if(d>2.6&&d<4.8){const ang=Math.atan2(...D(x,y).reverse());return(Math.abs(Math.sin(ang*3))<.25)?'b':'w'}return'b'}},
  rail:{n:'Level crossing ahead',f:(x,y)=>{const v=shapes.tri(x,y,'w');if(v!=='w')return v;return(car(x,y,5,8,'k',6,3)||car(x,y,6,6,'k',2,2)||car(x,y,9,6,'k',1,2))||'w'}},
+ noentry:{n:'No entry',f:(x,y)=>{const v=shapes.circle(x,y,'r','r');if(!v)return 0;return(y>=7&&y<=8&&x>=3&&x<=12)?'w':'r'}},
  tunnel:{n:'Tunnel',f:(x,y)=>{const v=shapes.sq(x,y);if(v!=='b')return v;const d=Math.hypot(x+.5-8,y+.5-12);return(y<=12&&d<7&&d>4.5)?'w':(y>=12&&y<=13?'w':'b')}}
 };
 const signSVG=(k,cls='sign')=>{const s=SIGNS[k];let t='';if(k==='stop')t='<text x="8" y="9.6" font-size="3.6" text-anchor="middle" font-family="Press Start 2P,monospace" fill="#fff">STOP</text>';if(k==='limit50')t='<text x="8" y="10.6" font-size="6" text-anchor="middle" font-family="Press Start 2P,monospace" fill="#22202a">50</text>';
@@ -208,7 +209,35 @@ const Q=[
  {t:8,q:'A rear-facing child seat in the front seat is allowed only if:',o:['The child is asleep','The front airbag is deactivated','The trip is short','Never'],a:[1],e:'Not with an active frontal airbag (KET 201).'},
  {t:8,q:'When may the driver go without a seat belt?',o:['Never','When reversing or in a parking lot in a built-up area','Under 30 km/h','In the rear seat'],a:[1],e:'KET 198 exception: reversing, or in parking lots, in built-up areas.'},
  {t:8,q:'Which way does traffic drive in Lithuania?',o:['Left','Right'],a:[1],e:'Right-hand traffic. Roundabouts go anticlockwise.',au:'Your 12 years of left-side habits matter here. Mirror every picture in your head.'},
- {t:8,q:'Emergency number in Lithuania?',o:['000','911','112','999'],a:[2],e:'112.',au:'Not 000.'}
+ {t:8,q:'Emergency number in Lithuania?',o:['000','911','112','999'],a:[2],e:'112.',au:'Not 000.'},
+
+ {t:1,q:'The car turns right across the bus lane. The bus goes straight. Who has priority?',o:['The bus','The car'],a:[0],e:'You may cross a bus lane to turn right only where its line is broken, and you must give way to route vehicles in it.',img:{scene:'bus'}},
+ {t:1,q:'May a car enter a bus lane to turn right?',o:['Never','Yes, where the lane line is broken, giving way to buses in it','Yes, anywhere, with priority','Only at night'],a:[1],e:'Enter only at the broken marking before the turn, and give way to route vehicles.',img:{scene:'bus'}},
+ {t:1,q:'Equal intersection. A turns right, B (oncoming) turns left into the same road. Who goes first?',o:['A','B'],a:[0],e:'A left-turner gives way to oncoming traffic going straight or turning right.',img:{x:{cars:[{id:'A',from:'S',go:'right'},{id:'B',from:'N',go:'left'}]}}},
+ {t:1,q:'Equal intersection, no signs. A goes straight, B turns left. Who goes first?',o:['A','B'],a:[1],e:'B comes from A\'s right, so A gives way, even though B is turning.',img:{x:{cars:[{id:'A',from:'S',go:'straight'},{id:'B',from:'E',go:'left'}]}}},
+ {t:1,q:'Both have green lights. A turns left, B (oncoming) goes straight. Who goes first?',o:['A','B'],a:[1],e:'On green, a left-turner still gives way to oncoming traffic going straight or right.',img:{x:{cars:[{id:'A',from:'S',go:'left'},{id:'B',from:'N',go:'straight'}]}}},
+ {t:1,q:'A traffic controller (police officer) signals differently from the lights and signs. You follow:',o:['The traffic lights','The signs','The controller','Whichever is safest for you'],a:[2],e:'Controller signals override traffic lights, signs and markings.'},
+ {t:1,q:'A working traffic light and a Main road sign conflict. You follow:',o:['The sign','The traffic light','The right-hand rule','Road markings'],a:[1],e:'Traffic lights override priority signs. Signs apply only when the lights are off or flashing yellow.'},
+ {t:2,q:'Temporary signs (yellow background, road works) conflict with permanent signs. Which apply?',o:['Permanent signs','Temporary signs','Neither','Whichever has the lower speed'],a:[1],e:'Temporary signs take precedence over permanent ones.'},
+ {t:1,q:'You drive out of a yard or car park onto the road. Who has priority?',o:['You, if from the right','Vehicles and pedestrians on the road','Only vehicles','Whoever is faster'],a:[1],e:'Leaving adjacent territory (yards, parking lots, fuel stations) you give way to all road users.'},
+ {t:6,q:'Where is turning around (U-turn) prohibited? (select all that apply)',o:['On pedestrian crossings','On level crossings','In tunnels','On a wide road with good visibility'],a:[0,1,2],m:1,e:'No U-turns on crossings, level crossings, bridges, tunnels, or where visibility is under 100 m.'},
+ {t:3,q:'The car ahead signals to turn left. May you overtake it on the left?',o:['Yes','No'],a:[1],e:'You must not overtake a vehicle signalling a left turn or overtaking on the left. Pass on the right once it has moved left.'},
+ {t:3,q:'When may you pass a vehicle on its right?',o:['Never','When it signals left and has moved left to turn','When it drives slowly','On any road'],a:[1],e:'A vehicle that has moved left to turn left may be passed on the right.'},
+ {t:3,q:'Someone starts overtaking you. You must:',o:['Speed up','Not speed up or block them','Move left','Brake hard'],a:[1],e:'Do not speed up or obstruct a vehicle overtaking you.'},
+ {t:1,q:'Does switching on your indicator give you priority?',o:['Yes','No'],a:[1],e:'Signalling warns others. It never gives you priority.'},
+ {t:1,q:'Before turning right, where should your car be?',o:['In the left lane','As far right as possible in the right lane','In the middle','Anywhere'],a:[1],e:'Turn right from the rightmost position of the carriageway.',au:'Mirror of Australian left turns.'},
+ {t:5,q:'High beams are on. An oncoming car approaches. Switch to dipped beams no later than:',o:['50 m','100 m','150 m','300 m'],a:[2],e:'Dip at least 150 m before an oncoming vehicle, and earlier if the other driver signals.'},
+ {t:6,q:'A pedestrian with a white cane is crossing. You must:',o:['Sound the horn','Give way','Drive around them','Flash lights'],a:[1],e:'Always give way to a blind pedestrian with a white cane.'},
+ {t:8,q:'A vehicle marked "Children" has stopped with hazard lights on, and children are getting out. You should:',o:['Pass at normal speed','Slow down and be ready to stop','Sound the horn','Overtake quickly'],a:[1],e:'Slow down and stop if needed. Children may run onto the road.'},
+ {t:2,q:'What does this sign mean?',o:['No through road','No entry','Road closed to trucks','Stop'],a:[1],e:'Red circle with a white bar = No entry.',img:{sign:'noentry'}},
+ {t:8,q:'Driving on ice, your braking distance:',o:['Stays the same','Is slightly longer','Can be many times longer','Is shorter with winter tyres than on dry road'],a:[2],e:'On ice, braking distance can be several times longer. Increase your gap and slow down.'},
+ {t:8,q:'Emergency stop in a car with ABS. You should:',o:['Pump the brake','Press hard and hold, keep steering','Pull the handbrake','Brake gently'],a:[1],e:'With ABS, press firmly, hold, and steer around the hazard.'},
+ {t:8,q:'The rear of the car starts sliding to the right. You steer:',o:['Left','Right, into the skid','Hard left and brake','Not at all'],a:[1],e:'Steer in the direction the rear is sliding, and ease off the pedals.'},
+ {t:8,q:'An injured person is unconscious but breathing normally. Put them:',o:['On their back','In the recovery position','Sitting up','Leave them in the car always'],a:[1],e:'Recovery position keeps the airway open. Call 112.'},
+ {t:8,q:'You arrive first at a crash with injured people. First steps? (select all that apply)',o:['Hazard lights and emergency stop sign','Call 112','Give first aid if you can','Move all injured people right away'],a:[0,1,2],m:1,e:'Secure the scene, call 112, give first aid. Move casualties only if there is immediate danger.'},
+ {t:6,q:'Turning right, a cyclist is going straight across the cycle crossing of that road. You:',o:['Go first','Give way to the cyclist'],a:[1],e:'When turning, give way to cyclists crossing the road you are turning into.'},
+ {t:1,q:'Roundabout with a Give way sign at the entry. Who has priority?',o:['You, entering','Vehicles already on the roundabout'],a:[1],e:'With Give way at the entry, traffic already circulating has priority.',au:'Same idea as Australia, but you circle anticlockwise.',img:{sign:'round'}},
+ {t:6,q:'At a level crossing, red lights flash alternately. You must:',o:['Cross carefully','Stop','Speed up','Stop only if the barrier is down'],a:[1],e:'Red flashing lights mean stop, with or without a barrier.',img:{sign:'rail'}}
 ];
 Q.forEach((q,i)=>q.id=i);
 
@@ -230,7 +259,18 @@ let view='drill',filt=new Set(),cur=null,picked=new Set(),answered=false,exam=nu
 function renderNav(){nav.innerHTML=TABS.map(([k,l])=>`<button data-v="${k}" aria-current="${view===k}">${l}</button>`).join('')}
 nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(exam&&!exam.done&&b.dataset.v!=='exam'){}view=b.dataset.v;go()});
 
-function pic(q){if(!q.img)return'';return`<div class="pic">${q.img.sign?signSVG(q.img.sign):cross(q.img.x)}</div>`}
+function busScene(){
+ const px=grid(24,(x,y)=>{
+  if(x>=11&&x<=12&&y>=15&&y<=17)return'b';
+  if(x>=15&&x<=17&&y>=12&&y<=17)return(x==16&&(y==13||y==16))?'d':'l';
+  if(x>=4&&x<=18)return'g';if(x>=19&&y>=3&&y<=8)return'g';return 0});
+ let ln='';for(let y=0;y<24;y+=2)ln+=`<rect x="8.4" y="${y}" width=".2" height="1" fill="#fff"/>`;
+ ln+=`<rect x="13.9" y="13" width=".25" height="11" fill="#fff"/><rect x="13.9" y="0" width=".25" height="3" fill="#fff"/>`;
+ for(let y=9;y<13;y+=1.4)ln+=`<rect x="13.9" y="${y}" width=".25" height=".7" fill="#fff"/>`;
+ ln+=`<text x="16.5" y="22.5" font-size="3" text-anchor="middle" font-family="Press Start 2P,monospace" fill="#fff">A</text>`;
+ const ar=(pts,c,i)=>`<marker id="bh${i}" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L4 2L0 4z" fill="${c}"/></marker><polyline points="${pts}" fill="none" stroke="${c}" stroke-width=".55" stroke-dasharray="1 .6" marker-end="url(#bh${i})"/>`;
+ return`<svg viewBox="0 0 24 24" shape-rendering="crispEdges" role="img" aria-label="Car turning right across a bus lane while a bus goes straight">${px}${ln}${ar('12,15 12,10 17,5.5 24,5.5',C.y,0)}${ar('16,12 16,0',C.r,1)}</svg>`}
+function pic(q){if(!q.img)return'';return`<div class="pic">${q.img.sign?signSVG(q.img.sign):q.img.scene?busScene():cross(q.img.x)}</div>`}
 function optsHTML(q,order,state){return`<div class="opts">${order.map((oi,n)=>{let c='';if(state){if(q.a.includes(oi))c='good';else if(picked.has(oi))c='wrong'}else if(picked.has(oi))c='on';
  return`<button class="opt ${c}" data-o="${oi}"><span class="k">${n+1}</span><span>${esc(q.o[oi])}</span></button>`}).join('')}</div>`}
 const correct=(q,set)=>set.size===q.a.length&&q.a.every(a=>set.has(a));
